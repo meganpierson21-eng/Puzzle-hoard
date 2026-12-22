@@ -10,6 +10,28 @@
 <style>
 :root{color-scheme:light;--ink:#302847;--muted:#77718b;--purple:#7554cf;--pink:#fd8faf;--surface:#fff;--line:#e9e2f6;--shadow:0 12px 34px rgba(79,49,130,.12)}
 *{box-sizing:border-box}html{min-height:100%;background:#f8f4ff}body{margin:0;min-height:100vh;font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 100% 0%,#ffdde9 0%,transparent 37%),radial-gradient(ellipse at 0% 35%,#dff3ff 0%,transparent 42%),#f8f4ff}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #6841d6;outline-offset:3px}.shell{max-width:740px;margin:auto;padding:calc(21px + env(safe-area-inset-top)) 18px calc(45px + env(safe-area-inset-bottom))}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:23px;letter-spacing:-1.1px}.logo-mark{display:grid;place-items:center;width:47px;height:47px;font-size:27px;background:white;border-radius:16px;box-shadow:0 6px 18px #9e8aca3a}.quiet{font-size:12px;color:#846a9a;background:#ffffffa8;border:1px solid white;border-radius:999px;padding:8px 11px;font-weight:800}.eyebrow{font-weight:800;color:#976cae;letter-spacing:1.3px;font-size:11px;text-transform:uppercase}.hero{background:linear-gradient(120deg,#fff 0%,#fff7fc 76%);border:1px solid #fff;box-shadow:var(--shadow);border-radius:27px;padding:27px 25px;position:relative;overflow:hidden}.hero:after{content:'✦';position:absolute;right:24px;top:3px;color:#f6caef;font-size:88px;transform:rotate(15deg);pointer-events:none}.hero h1{font-size:clamp(30px,7.5vw,44px);line-height:1.06;letter-spacing:-1.5px;margin:11px 0}.hero p{color:var(--muted);font-size:15px;line-height:1.5;max-width:400px;margin:0 0 22px}.pill-row{display:flex;gap:9px;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:#f4ebff;color:#6b4fa6;font-size:12px;font-weight:800}.pill.green{background:#e5f6e8;color:#34865b}.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:29px 2px 15px}.section-title h2{font-size:21px;letter-spacing:-.5px;margin:0}.section-title span{font-size:13px;color:var(--muted)}.game-card{width:100%;display:flex;gap:17px;align-items:center;text-align:left;background:#fff;border:1px solid #f2eafd;border-radius:23px;padding:15px;box-shadow:0 7px 20px #7b59b012;margin-bottom:12px;transition:transform .15s ease}.game-card:not(:disabled):active{transform:scale(.985)}.game-card:disabled{cursor:default;opacity:.75}.card-art{width:87px;height:86px;flex:none;border-radius:17px;display:grid;place-items:center;font-size:48px;background:linear-gradient(145deg,#ffe3ee,#eddcfe)}.card-art.blue{background:linear-gradient(145deg,#c7ecff,#d4e6ff)}.card-art.green{background:linear-gradient(145deg,#dcf8d8,#fff3cf)}.card-copy{flex:1;min-width:0}.card-copy b{font-size:18px;display:block;margin:0 0 5px}.card-copy small{display:block;color:var(--muted);line-height:1.35;font-size:12px}.card-copy .meta{font-size:11px;color:var(--purple);font-weight:800;margin-top:10px}.chevron{color:#9e88c1;font-size:27px}.footer-note{text-align:center;color:#aca3bb;font-size:12px;margin-top:32px}.view[hidden]{display:none!important}.topnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:10px}.back{border:1px solid #ece4f4;background:white;color:var(--ink);border-radius:13px;padding:11px 14px;font-weight:800}.counter{background:#fff;border-radius:999px;padding:9px 14px;font-size:12px;color:#76628f;font-weight:800}.game-heading{text-align:center}.game-heading h1{margin:5px 0 5px;font-size:29px;letter-spacing:-.8px}.game-heading p{font-size:13px;line-height:1.4;color:var(--muted);margin:5px 0 16px}.progress{height:9px;background:#eadff7;border-radius:99px;overflow:hidden;margin:14px 9px 12px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,#8e7ae5,#f49fc3);transition:width .2s;border-radius:99px}.board-wrap{max-width:490px;margin:0 auto;background:#fff;padding:12px;border:1px solid white;border-radius:23px;box-shadow:var(--shadow)}.board{--n:13;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;aspect-ratio:1;background:#ecf1fc;padding:7px;border-radius:14px;touch-action:manipulation}.cell{min-width:0;aspect-ratio:1;border:none;border-radius:6px;display:flex;justify-content:center;align-items:center;position:relative;padding:0;background:#fff;box-shadow:inset 0 0 0 1px #e4dff1;color:#ac9bbd;font-weight:900;font-size:clamp(8px,2.3vw,12px)}.cell.gap{background:#e5edfa;box-shadow:none;border:0;cursor:default}.cell.filled{border-radius:50%;background:var(--color);box-shadow:inset -3px -4px 0 #00000017,inset 2px 3px 0 #ffffff75,0 1px 2px #8e81a15e}.cell.hint{box-shadow:0 0 0 3px #9a78df,0 0 12px #ac83e5;animation:blink .7s 3}.cell.wrong{animation:shake .25s ease}.board.done .cell.filled{animation:pop .35s ease both}.colors-label{max-width:490px;margin:20px auto 9px;display:flex;justify-content:space-between;color:#726382;font-size:13px;font-weight:800}.palette{max-width:490px;margin:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:9px}.swatch{border:2px solid transparent;background:#fff;display:flex;gap:6px;align-items:center;padding:8px 10px 8px 8px;border-radius:13px;box-shadow:0 3px 9px #71658a22;color:var(--ink);font-weight:900;font-size:12px;min-width:68px;justify-content:center}.swatch.active{border-color:#7156c6;box-shadow:0 0 0 3px #ccb9f7}.dot{width:25px;height:25px;border-radius:50%;background:var(--c);box-shadow:inset -3px -4px #00000017,inset 3px 3px #fff7}.swatch:disabled{opacity:.4}.tools{max-width:490px;margin:19px auto 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.tool{background:#fff;border:1px solid #ece5f8;border-radius:12px;padding:10px 13px;font-size:12px;font-weight:800;color:#675c77}.tool.primary,.big-btn{background:linear-gradient(110deg,#7d61d7,#a675dc);color:#fff;border:0}.feedback{text-align:center;font-size:13px;color:#866daa;font-weight:750;min-height:24px;margin:16px 0 0}.level-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}.level{padding:13px;border:1px solid #eee4f4;background:white;border-radius:17px;text-align:left;display:flex;align-items:center;gap:11px}.level:focus-visible{outline-offset:2px}.level .emoji{font-size:29px}.level b{display:block;font-size:13px}.level small{font-size:11px;color:#9389a7}.complete-panel{margin:19px auto 0;background:#fff;border:1px solid #f4dcec;border-radius:18px;padding:20px;max-width:490px;text-align:center;box-shadow:var(--shadow)}.complete-panel h2{margin:0 0 8px}.complete-panel p{font-size:13px;color:var(--muted)}.big-btn{padding:12px 25px;border-radius:13px;font-weight:900}.fine{text-align:center;font-size:11px;color:#a39aae;margin-top:22px}@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}@keyframes blink{50%{filter:brightness(1.2);transform:scale(1.06)}}@keyframes pop{50%{transform:scale(1.1)}}@media(min-width:610px){.shell{padding-top:34px}.game-card{padding:20px}.board{gap:4px}.cell{border-radius:9px}.board-wrap{padding:15px}}
+
+/* Color Sort: cozy glass tubes and shiny bubbles */
+.sort-stage{margin:17px auto 10px;max-width:515px;padding:20px 12px 24px;background:linear-gradient(160deg,#ffffffde,#f4edffb5);border:1px solid white;border-radius:27px;box-shadow:var(--shadow);min-height:277px;display:flex;align-items:center;justify-content:center}
+.sort-tubes{display:flex;justify-content:center;align-items:flex-end;gap:clamp(11px,3vw,20px);flex-wrap:wrap;width:100%}
+.sort-vessel{position:relative;flex:0 0 auto;width:clamp(50px,15vw,69px);height:clamp(142px,35vw,184px);padding:0;border:3px solid #b1a4d7;border-top:0;border-radius:8px 8px 22px 22px;background:linear-gradient(110deg,#ffffffb8,#e7e5fa77 28%,#eaf5ff8c 74%,#e5daf277);box-shadow:inset -8px 0 12px #7f78b51b,inset 8px 0 8px #ffffffc4,0 6px 11px #8e82aa23;transition:transform .18s,box-shadow .18s;outline-offset:6px;overflow:visible}
+.sort-vessel:before{content:"";position:absolute;top:-3px;left:-4px;right:-4px;height:6px;border-radius:100%;border:3px solid #b7a9d7;background:#fdfaff;z-index:2}
+.sort-vessel:after{content:"";position:absolute;top:11%;left:6px;width:5px;height:75%;border-radius:6px;background:#ffffff8a;pointer-events:none;z-index:2}
+.sort-vessel.active{transform:translateY(-12px);box-shadow:0 0 0 5px #d5c2ff,0 14px 20px #8163b63b,inset -8px 0 12px #7f78b51b}
+.sort-vessel.hint-from{box-shadow:0 0 0 5px #a4e6d8,0 10px 14px #60bca440}
+.sort-vessel.hint-to{box-shadow:0 0 0 5px #ffd8a7,0 10px 14px #dca76044}
+.sort-vessel:disabled{cursor:default}
+.sort-ball{position:absolute;left:8%;width:84%;height:21%;border-radius:50%;background:radial-gradient(circle at 28% 24%,#ffffffb8,transparent 33%),var(--sort-color);box-shadow:inset -5px -6px 0 #19143a1a,inset 2px 3px 0 #ffffff90,0 2px 3px #40314b2e;pointer-events:none}
+.sort-number{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-size:11px;color:#9b90ad;font-weight:850}
+.sort-tips{display:flex;justify-content:space-between;gap:10px;max-width:515px;margin:19px auto 14px;color:#73688e;font-size:13px;font-weight:800}
+.sort-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px auto 0;max-width:515px}
+.sort-message{text-align:center;min-height:26px;margin:14px 0 0;color:#856ca5;font-size:13px;font-weight:800}
+.sort-legend{max-width:515px;margin:10px auto 0;font-size:12px;text-align:center;color:#8c81a1;line-height:1.5}
+.sort-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:550px;margin:19px auto}
+.sort-level{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #ece3f5;border-radius:17px;padding:14px 12px;text-align:left;color:var(--ink)}
+.sort-level-emoji{font-size:27px;flex:none}.sort-level b{display:block;font-size:13px}.sort-level small{display:block;font-size:11px;color:#8c82a0;margin-top:3px}
+@media(max-width:370px){.sort-stage{padding-left:7px;padding-right:7px}.sort-tubes{gap:9px}.sort-vessel{width:46px;height:134px}.sort-number{bottom:-22px}}
+
 </style>
 </head>
 <body>
@@ -17,9 +39,9 @@
 <header><div class="logo"><div class="logo-mark" aria-hidden="true">🧩</div><span>Puzzle Hoard</span></div><span class="quiet">✨ 100% ad-free</span></header>
 <main id="home" class="view">
 <section class="hero"><div class="eyebrow">Your cozy little game shelf</div><h1>Just one more<br>puzzle…</h1><p>Little games for big procrastination energy. No ads, no lives, no subscriptions.</p><div class="pill-row"><span class="pill green">✓ Saves your progress</span><span class="pill">♡ Made for fun</span></div></section>
-<div class="section-title"><h2>Pick your puzzle</h2><span id="home-stats">4 tiny levels</span></div>
+<div class="section-title"><h2>Pick your puzzle</h2><span id="home-stats">2 games · 9 levels</span></div>
 <button class="game-card" id="play-card"><span class="card-art">🌷</span><span class="card-copy"><b>Bead Bloom</b><small>Fill in colorful bead pictures, one satisfying tap at a time.</small><span class="meta" id="play-status">PLAY NOW · 4 levels</span></span><span class="chevron">›</span></button>
-<div class="game-card" aria-label="Color Sort coming soon"><span class="card-art blue">🫧</span><span class="card-copy"><b>Color Sort</b><small>Sort the chaos into matching groups.</small><span class="meta">COMING NEXT</span></span></div>
+<button class="game-card" id="sort-card"><span class="card-art blue">🫧</span><span class="card-copy"><b>Color Sort</b><small>Move the bubbles until every tube holds just one color.</small><span class="meta" id="sort-status">PLAY NOW · 5 levels</span></span><span class="chevron">›</span></button>
 <div class="game-card" aria-label="Ad Games coming soon"><span class="card-art green">🍅</span><span class="card-copy"><b>Play the Ad</b><small>Those weirdly satisfying mini-games that ads promise.</small><span class="meta">ON THE WISHLIST</span></span></div>
 <div class="footer-note">Made for your phone or laptop. The only pop-up is a win screen. 💜</div>
 </main>
@@ -36,6 +58,23 @@
 <div class="fine">Your progress saves automatically on this device.</div>
 </main>
 <main id="levels" class="view" hidden><div class="topnav"><button class="back" id="level-back">← Back</button><span class="counter">Bead Bloom</span></div><div class="hero"><div class="eyebrow">Select a level</div><h1>Pick a picture.</h1><p>You can revisit a finished level whenever you like.</p></div><div class="level-list" id="level-list"></div></main>
+
+<main id="sort" class="view" hidden>
+<div class="topnav"><button class="back" id="sort-home">← Home</button><span class="counter" id="sort-counter">Level 1 of 5</span><button class="back" id="sort-level-button">Levels</button></div>
+<div class="game-heading"><div class="eyebrow">Color Sort</div><h1 id="sort-title">Bubble Tea</h1><p>Tap a tube to select its top bubble, then another tube to move it. Match colors, or use an empty tube!</p></div>
+<div class="sort-tips"><span id="sort-moves">0 moves</span><span id="sort-progress">0 tubes sorted</span></div>
+<div class="sort-stage"><div class="sort-tubes" id="sort-tubes" aria-label="Color sorting tubes"></div></div>
+<div class="sort-actions"><button class="tool" id="sort-undo">↶ Undo</button><button class="tool" id="sort-hint">✨ Hint</button><button class="tool" id="sort-restart">↻ Restart</button></div>
+<p class="sort-message" id="sort-message" aria-live="polite"></p>
+<p class="sort-legend">One bubble moves per tap. A tube holds up to four bubbles. 💜</p>
+<div class="complete-panel" id="sort-win" hidden><h2>🎉 So satisfying!</h2><p>Every bubble is home. You've earned one more puzzle.</p><button class="big-btn" id="sort-next">Next level →</button></div>
+<div class="fine">Moves, wins, and progress save on this device.</div>
+</main>
+<main id="sort-levels" class="view" hidden>
+<div class="topnav"><button class="back" id="sort-level-back">← Back</button><span class="counter">Color Sort</span></div>
+<div class="hero"><div class="eyebrow">Choose your challenge</div><h1>One more sort?</h1><p>Five cozy puzzles, from easy to a little tricky. Revisit any level anytime.</p></div>
+<div class="sort-levels" id="sort-level-list"></div>
+</main>
 </div>
 <script>
 (()=>{'use strict';
@@ -57,7 +96,7 @@ function save(){try{localStorage.setItem('puzzle-hoard-v1',JSON.stringify({seen,
 function initLevel(n){index=n;const l=levels[index];seen=Array.isArray(seen)&&seen.length===l.cells.length?seen:[];selected=l.keys[0];miss=0;save();render();show('game');}
 function levelSelect(n){index=n;seen=[];try{const all=JSON.parse(localStorage.getItem('puzzle-hoard-boards')||'{}');seen=Array.isArray(all[n])?all[n]:[];}catch{}initLevel(n);}
 function saveBoard(){try{const all=JSON.parse(localStorage.getItem('puzzle-hoard-boards')||'{}');all[index]=seen;localStorage.setItem('puzzle-hoard-boards',JSON.stringify(all));}catch{}save();}
-function show(id){['home','game','levels'].forEach(n=>$(n).hidden=n!==id);if(id==='home'){const count=Object.keys(finished).filter(i=>finished[i]).length;$('home-stats').textContent=count?`${count} of ${levels.length} completed`:`${levels.length} tiny levels`;$('play-status').textContent=count?`PLAY NOW · ${count}/${levels.length} finished`:`PLAY NOW · ${levels.length} levels`;}if(id==='levels')drawLevels();window.scrollTo({top:0,behavior:'instant'});}
+function show(id){['home','game','levels','sort','sort-levels'].forEach(n=>$(n).hidden=n!==id);if(id==='home'){const count=Object.keys(finished).filter(i=>finished[i]).length;const sorted=Object.values(sortWins).filter(Boolean).length;$('home-stats').textContent=count+sorted?`${count+sorted} of ${levels.length+sortLevels.length} completed`:`2 games · ${levels.length+sortLevels.length} levels`;$('play-status').textContent=count?`PLAY NOW · ${count}/${levels.length} finished`:`PLAY NOW · ${levels.length} levels`;}if(id==='levels')drawLevels();if(id==='sort-levels')drawSortLevels();if(id==='home')updateSortHome();window.scrollTo({top:0,behavior:'instant'});}
 function doneCount(){return levels[index].valid.filter(i=>seen.includes(i)).length}
 function remaining(k){return levels[index].valid.filter(i=>levels[index].cells[i]===k&&!seen.includes(i)).length}
 function render(){const l=levels[index];$('level-counter').textContent=`Level ${index+1} of ${levels.length}`;$('level-title').textContent=l.name;const remainingTotal=l.valid.length-doneCount();$('count-left').textContent=`${remainingTotal} bead${remainingTotal===1?'':'s'} left`;const percent=Math.round(doneCount()/l.valid.length*100);$('progress-inner').style.width=percent+'%';$('game').querySelector('.progress').setAttribute('aria-valuenow',String(percent));
@@ -71,6 +110,65 @@ $('restart').addEventListener('click',()=>{if(confirm('Start this picture over?'
 $('hint').addEventListener('click',()=>{const l=levels[index];const next=l.valid.find(i=>!seen.includes(i)&&l.cells[i]===selected)??l.valid.find(i=>!seen.includes(i));if(next===undefined){$('feedback').textContent='You already finished this picture!';return;}selected=l.cells[next];render();const cell=$('board').children[next];cell.classList.add('hint');cell.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});$('feedback').textContent='✨ This bead matches your selected color.';});
 $('numbers').addEventListener('click',()=>{showNumbers=!showNumbers;render();});
 $('next').addEventListener('click',()=>{if(index===levels.length-1){show('home');}else levelSelect(index+1);});
+
+// Color Sort — independent state, preserving Bead Bloom's saved progress.
+const sortColors={P:'#ed8bb7',B:'#8bc4f5',M:'#7ed5af',Y:'#f5c86c',L:'#ae99e9'};
+const sortLevels=[
+ {title:'Bubble Tea',emoji:'🧋',tubes:['BPM P'.replace(/ /g,''),'BMMP','PMBB','','']},
+ {title:'Sweet Peas',emoji:'🌿',tubes:['PMPB','PMBP','BMBM','','']},
+ {title:'Rainbow Shelf',emoji:'🌈',tubes:['PLLM','PBBL','PMMB','LBMP','','']},
+ {title:'Petal Parade',emoji:'🌸',tubes:['MB BM'.replace(/ /g,''),'MPBP','PLLB','LPLM','','']},
+ {title:'Color Carnival',emoji:'🎪',tubes:['LPMB','YPYY','YPLL','MPLB','MBBM','','']}
+];
+// Boards list colors from the bottom of the tube to the top. Each color occurs 4 times.
+// Validated as solvable with standard one-ball moves and two empty tubes.
+let sortIndex=0,sortBoards={},sortWins={},sortHistory={},sortMoves={},sortSelected=null,sortHintPair=null;
+function sortClone(board){return board.map(t=>t.slice());}
+function sortOriginal(n){return sortLevels[n].tubes.map(t=>t.split(''));}
+function sortValidBoard(board,n){
+ if(!Array.isArray(board)||board.length!==sortLevels[n].tubes.length||!board.every(t=>Array.isArray(t)&&t.length<=4&&t.every(c=>Object.hasOwn(sortColors,c))))return false;
+ const observed=board.flat().sort().join(''),expected=sortOriginal(n).flat().sort().join('');return observed===expected;
+}
+function sortLoad(){try{const s=JSON.parse(localStorage.getItem('puzzle-hoard-sort-v1')||'{}');if(s&&typeof s==='object'){sortIndex=Number.isInteger(s.index)&&s.index>=0&&s.index<sortLevels.length?s.index:0;sortBoards=s.boards||{};sortWins=s.wins||{};sortHistory=s.history||{};sortMoves=s.moves||{};}}catch{}for(let n=0;n<sortLevels.length;n++){if(!sortValidBoard(sortBoards[n],n)){delete sortBoards[n];delete sortHistory[n];sortMoves[n]=0;}if(!Array.isArray(sortHistory[n]))sortHistory[n]=[];}}
+function sortSave(){try{localStorage.setItem('puzzle-hoard-sort-v1',JSON.stringify({index:sortIndex,boards:sortBoards,wins:sortWins,history:sortHistory,moves:sortMoves}));}catch{}}
+function sortBoard(){if(!sortValidBoard(sortBoards[sortIndex],sortIndex))sortBoards[sortIndex]=sortOriginal(sortIndex);return sortBoards[sortIndex];}
+function sortSolved(board){return board.every(t=>t.length===0||(t.length===4&&t.every(x=>x===t[0])));}
+function sortFinishedTubes(board){return board.filter(t=>t.length===4&&t.every(x=>x===t[0])).length;}
+function sortCanMove(board,from,to){const a=board[from],b=board[to];return from!==to&&a?.length>0&&b&&b.length<4&&(!b.length||b[b.length-1]===a[a.length-1]);}
+function sortOpen(n){sortIndex=n;sortSelected=null;sortHintPair=null;sortBoard();sortSave();sortRender();show('sort');}
+function sortRender(){const board=sortBoard(),wins=sortSolved(board);$('sort-title').textContent=sortLevels[sortIndex].title;$('sort-counter').textContent=`Level ${sortIndex+1} of ${sortLevels.length}`;$('sort-moves').textContent=`${sortMoves[sortIndex]||0} move${sortMoves[sortIndex]===1?'':'s'}`;$('sort-progress').textContent=`${sortFinishedTubes(board)} of ${sortLevels[sortIndex].tubes.length-2} colors sorted`;$('sort-undo').disabled=!(sortHistory[sortIndex]||[]).length;
+ const root=$('sort-tubes');root.replaceChildren();board.forEach((tube,i)=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='sort-vessel'+(sortSelected===i?' active':'')+(sortHintPair?.[0]===i?' hint-from':'')+(sortHintPair?.[1]===i?' hint-to':'');btn.disabled=wins;btn.setAttribute('aria-label',`Tube ${i+1}: ${tube.length?tube.map(c=>({P:'pink',B:'blue',M:'mint',Y:'yellow',L:'lavender'})[c]).join(', '):'empty'}`);
+  tube.forEach((c,j)=>{const bubble=document.createElement('span');bubble.className='sort-ball';bubble.style.setProperty('--sort-color',sortColors[c]);bubble.style.bottom=(4+j*23)+'%';btn.append(bubble)});
+  const num=document.createElement('span');num.className='sort-number';num.textContent=i+1;btn.append(num);btn.addEventListener('click',()=>sortTap(i));root.append(btn);
+ });
+ $('sort-win').hidden=!wins;$('sort-next').textContent=sortIndex===sortLevels.length-1?'Back home →':'Next level →';if(wins&&!sortWins[sortIndex]){sortWins[sortIndex]=true;sortSave();}
+}
+function sortTap(i){const board=sortBoard();if(sortSolved(board))return;sortHintPair=null;
+ if(sortSelected===null){if(!board[i].length){$('sort-message').textContent='Pick a tube with bubbles first. 🫧';return;}sortSelected=i;$('sort-message').textContent=`Tube ${i+1} selected — choose its destination.`;sortRender();return;}
+ if(i===sortSelected){sortSelected=null;$('sort-message').textContent='Selection cleared.';sortRender();return;}
+ if(!sortCanMove(board,sortSelected,i)){if(board[i].length){sortSelected=i;$('sort-message').textContent='Choose an empty tube or a matching top color.';}else{$('sort-message').textContent='That tube cannot receive a bubble.';}sortRender();return;}
+ sortHistory[sortIndex]??=[];sortHistory[sortIndex].push(sortClone(board));if(sortHistory[sortIndex].length>250)sortHistory[sortIndex].shift();
+ const ball=board[sortSelected].pop();board[i].push(ball);sortMoves[sortIndex]=(sortMoves[sortIndex]||0)+1;sortSelected=null;
+ $('sort-message').textContent=sortSolved(board)?'✨ All sorted!':'Nice move! ✨';sortSave();sortRender();
+}
+function sortUndo(){const history=sortHistory[sortIndex]||[];if(!history.length)return;sortBoards[sortIndex]=history.pop();sortMoves[sortIndex]=Math.max(0,(sortMoves[sortIndex]||0)-1);sortSelected=null;sortHintPair=null;delete sortWins[sortIndex];sortSave();sortRender();$('sort-message').textContent='Last move undone. ↶'}
+function sortReset(){if(!confirm('Start this Color Sort level over?'))return;sortBoards[sortIndex]=sortOriginal(sortIndex);sortHistory[sortIndex]=[];sortMoves[sortIndex]=0;sortSelected=null;sortHintPair=null;delete sortWins[sortIndex];sortSave();sortRender();$('sort-message').textContent='Fresh start! 💜'}
+function sortDrawLevels(){const root=$('sort-level-list');root.replaceChildren();sortLevels.forEach((l,n)=>{const btn=document.createElement('button');btn.className='sort-level';const art=document.createElement('span');art.className='sort-level-emoji';art.textContent=l.emoji;const detail=document.createElement('span'),title=document.createElement('b'),caption=document.createElement('small');title.textContent=`${n+1}. ${l.title}`;caption.textContent=sortWins[n]?'✓ Completed':`${new Set(sortOriginal(n).flat()).size} colors · Tap to play`;detail.append(title,caption);btn.append(art,detail);btn.addEventListener('click',()=>sortOpen(n));root.append(btn)});}
+function updateSortHome(){const count=Object.values(sortWins).filter(Boolean).length;$('sort-status').textContent=count?`PLAY NOW · ${count}/${sortLevels.length} finished`:`PLAY NOW · ${sortLevels.length} levels`;}
+// BFS on demand: only highlight a move that lies on a route to completion.
+function sortFindHint(board){const key=b=>b.map(t=>t.join('')).join('|');const start=sortClone(board),startKey=key(start);const queue=[start],keys=[startKey],parent=new Map([[startKey,null]]),first=new Map();let qi=0;
+ while(qi<queue.length&&queue.length<110000){const cur=queue[qi],k=keys[qi++];if(sortSolved(cur))return first.get(k)||null;
+  const empties=new Set();for(let a=0;a<cur.length;a++){if(!cur[a].length)continue;for(let b=0;b<cur.length;b++){if(!sortCanMove(cur,a,b))continue;if(cur[b].length===0){if(empties.has(a))continue;empties.add(a);}if(cur[a].length===4&&cur[a].every(x=>x===cur[a][0])&&!cur[b].length)continue;
+   const next=sortClone(cur);next[b].push(next[a].pop());const nk=key(next);if(parent.has(nk))continue;parent.set(nk,k);first.set(nk,first.get(k)||[a,b]);queue.push(next);keys.push(nk);
+  }}
+ }return null;
+}
+$('sort-card').addEventListener('click',()=>sortOpen(sortIndex));$('sort-home').addEventListener('click',()=>show('home'));$('sort-level-button').addEventListener('click',()=>show('sort-levels'));$('sort-level-back').addEventListener('click',()=>show('sort'));$('sort-undo').addEventListener('click',sortUndo);$('sort-restart').addEventListener('click',sortReset);
+$('sort-hint').addEventListener('click',()=>{const board=sortBoard();if(sortSolved(board)){ $('sort-message').textContent='Already perfect! ✨';return;}$('sort-message').textContent='Looking for a good move…';setTimeout(()=>{const pair=sortFindHint(board);sortSelected=null;sortHintPair=pair;sortRender();$('sort-message').textContent=pair?`✨ Try moving from tube ${pair[0]+1} to tube ${pair[1]+1}.`:'No solution found from here — try Undo or Restart.';},20)});
+$('sort-next').addEventListener('click',()=>{if(sortIndex===sortLevels.length-1)show('home');else sortOpen(sortIndex+1)});
+sortLoad();
+
 load();show('home');
 })();
 </script>
