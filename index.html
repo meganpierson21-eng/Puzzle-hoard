@@ -82,7 +82,7 @@
 const colors={P:'#f8a5c5',R:'#ed638c',D:'#bd4b80',G:'#53b882',L:'#b9e886',Y:'#ffd566',O:'#ffa566',W:'#fff0d6',B:'#80c8f4',T:'#2e9c9c'};
 const levels=[
  {name:'Little Heart',emoji:'💗',pattern:[
- '.............','..PPP...PPP..','.PRRRP.PRRRP.','PRRRRRRRRRRRP','PRRRRRRRRRRRP','PRRRRRRRRRRRP','.PRRRRRRRRP.','..PRRRRRRP..','...PRRRRP...','....PRRP....','.....PP.....','.............','.............']},
+ '.............','..PPP...PPP..','.PRRRP.PRRRP.','PRRRRRRRRRRRP','PRRRRRRRRRRRP','PRRRRRRRRRRRP','.PRRRRRRRRRP.','..PRRRRRRRP..','...PRRRRRP...','....PRRRP....','......P......','.............','.............']},
  {name:'Sunny Tulip',emoji:'🌷',pattern:[
  '.............','....Y...Y....','...YRY.YRY...','...YYYYYYY...','...YOOOOOY...','....YYYYY....','.....YYY.....','......G......','.....GG......','...LGGG......','....GGGL.....','......G......','......G......']},
  {name:'Happy Mushroom',emoji:'🍄',pattern:[
@@ -95,7 +95,7 @@ const $=id=>document.getElementById(id);let index=0,selected=null,showNumbers=tr
 function load(){try{const raw=JSON.parse(localStorage.getItem('puzzle-hoard-v1')||'{}');seen=Array.isArray(raw.seen)?raw.seen:[];finished=raw.finished||{};index=Number.isInteger(raw.index)?Math.min(levels.length-1,Math.max(0,raw.index)):0;}catch{seen=[];finished={};index=0;}}
 function save(){try{localStorage.setItem('puzzle-hoard-v1',JSON.stringify({seen,index,finished}));}catch{}}
 function initLevel(n){index=n;const l=levels[index];seen=Array.isArray(seen)&&seen.length===l.cells.length?seen:[];selected=l.keys[0];miss=0;save();render();show('game');}
-function levelSelect(n){index=n;seen=[];try{const all=JSON.parse(localStorage.getItem('puzzle-hoard-boards')||'{}');seen=Array.isArray(all[n])?all[n]:[];}catch{}initLevel(n);}
+function levelSelect(n){index=n;seen=[];try{const all=JSON.parse(localStorage.getItem('puzzle-hoard-boards')||'{}');seen=Array.isArray(all[n])?all[n]:[];if(n===0&&finished[0])seen=levels[0].valid.slice();}catch{}initLevel(n);}
 function saveBoard(){try{const all=JSON.parse(localStorage.getItem('puzzle-hoard-boards')||'{}');all[index]=seen;localStorage.setItem('puzzle-hoard-boards',JSON.stringify(all));}catch{}save();}
 function show(id){['home','game','levels','sort','sort-levels'].forEach(n=>$(n).hidden=n!==id);if(id==='home'){const count=Object.keys(finished).filter(i=>finished[i]).length;const sorted=Object.values(sortWins).filter(Boolean).length;$('home-stats').textContent=count+sorted?`${count+sorted} of ${levels.length+sortLevels.length} completed`:`2 games · ${levels.length+sortLevels.length} levels`;$('play-status').textContent=count?`PLAY NOW · ${count}/${levels.length} finished`:`PLAY NOW · ${levels.length} levels`;}if(id==='levels')drawLevels();if(id==='sort-levels')drawSortLevels();if(id==='home')updateSortHome();window.scrollTo({top:0,behavior:'instant'});}
 function doneCount(){return levels[index].valid.filter(i=>seen.includes(i)).length}
