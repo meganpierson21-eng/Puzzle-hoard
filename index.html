@@ -33,11 +33,15 @@
 .sort-level-emoji{font-size:27px;flex:none}.sort-level b{display:block;font-size:13px}.sort-level small{display:block;font-size:11px;color:#8c82a0;margin-top:3px}
 @media(max-width:370px){.sort-stage{padding-left:7px;padding-right:7px}.sort-row{gap:7px}.sort-vessel{width:min(45px,calc((100vw - 66px)/5 - 6px));height:clamp(112px,35vw,144px)}.sort-number{bottom:-22px}}
 
+.app-refresh{border:1px solid #e5dbf6;background:#ffffffed;border-radius:13px;color:#6c56a0;font-size:12px;font-weight:800;padding:10px 11px;box-shadow:0 3px 10px #8066b21c;white-space:nowrap}
+.app-refresh:disabled{opacity:.6}
+.header-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+@media(max-width:460px){header{flex-wrap:wrap}.header-controls{width:100%;justify-content:space-between}}
 </style>
 </head>
 <body>
 <div class="shell">
-<header><div class="logo"><div class="logo-mark" aria-hidden="true">🧩</div><span>Puzzle Hoard</span></div><span class="quiet">✨ 100% ad-free</span></header>
+<header><div class="logo"><div class="logo-mark" aria-hidden="true">🧩</div><span>Puzzle Hoard</span></div><div class="header-controls"><span class="quiet">✨ 100% ad-free</span><button type="button" id="refresh-app" class="app-refresh" aria-label="Refresh Puzzle Hoard to get updates">↻ Refresh App</button></div></header>
 <main id="home" class="view">
 <section class="hero"><div class="eyebrow">Your cozy little game shelf</div><h1>Just one more<br>puzzle…</h1><p>Little games for big procrastination energy. No ads, no lives, no subscriptions.</p><div class="pill-row"><span class="pill green">✓ Saves your progress</span><span class="pill">♡ Made for fun</span></div></section>
 <div class="section-title"><h2>Pick your puzzle</h2><span id="home-stats">2 games · 9 levels</span></div>
@@ -79,6 +83,23 @@
 </div>
 <script>
 (()=>{'use strict';
+async function refreshApp(){
+  const button=document.getElementById('refresh-app');
+  if(!navigator.onLine){alert('Connect to the internet to check for new updates. Your progress is safe on this device.');return;}
+  button.disabled=true;button.textContent='↻ Checking…';
+  const url=new URL(window.location.href);
+  url.searchParams.set('fresh',String(Date.now()));
+  try {
+    // A unique URL avoids an old Home Screen web-app cache. No saved puzzles are cleared.
+    const response=await fetch(url.toString(),{cache:'no-store'});
+    if(!response.ok)throw new Error('Unable to download the new version.');
+    window.location.replace(url.toString());
+  } catch(error) {
+    button.disabled=false;button.textContent='↻ Refresh App';
+    alert('Could not refresh right now. Check your connection and try again. Your saved progress is untouched.');
+  }
+}
+document.getElementById('refresh-app').addEventListener('click',refreshApp);
 const colors={P:'#f8a5c5',R:'#ed638c',D:'#bd4b80',G:'#53b882',L:'#b9e886',Y:'#ffd566',O:'#ffa566',W:'#fff0d6',B:'#80c8f4',T:'#2e9c9c'};
 const levels=[
  {name:'Little Heart',emoji:'💗',pattern:[
