@@ -295,35 +295,23 @@ function showLogForm(id){
  const books=state.books;if(!books.length){alert('Add a book first.');return;}
  openModal('Log a reading session','log');
  const form=el('form'),grid=el('div','form-grid'),options=books.map(b=>[b.id,b.title]);
- const bookField=field('Book','select','bookId',id||options[0][0],{options,full:true}),date=field('Date','date','date',today());
- date.classList.add('date-field');
- const minutesField=field('Minutes reading/listening','number','minutes',20,{min:0,max:6000});
- const pagesField=field('Pages read (optional)','number','pages',0,{min:0,max:20000});
- const tip=el('p','muted');
- grid.append(bookField,date,minutesField,pagesField);form.append(grid,tip);
- const check=()=>{
-   const b=books.find(x=>x.id===bookField.querySelector('select').value),audio=b?.format==='audio';
-   pagesField.hidden=!!audio;
-   tip.textContent=audio?'Listening minutes also update your audiobook progress.':'Pages read also update your current page count.';
- };
- bookField.querySelector('select').onchange=check;check();
+ const bookField=field('Book','select','bookId',id||options[0][0],{options,full:true});
+ const date=field('Date','date','date',today());date.classList.add('date-field');
+ const minutesField=field('Minutes reading or listening','number','minutes',20,{min:1,max:6000});
+ grid.append(bookField,date,minutesField);form.append(grid);
+ form.append(el('p','book-description','Logging a session is optional. It records the time you spent with your book without changing its In Progress or Complete status.'));
  const actions=el('div','modal-actions'),cancel=el('button','secondary','Cancel'),submit=el('button','primary','Save session');
  cancel.type='button';cancel.onclick=closeModal;submit.type='submit';actions.append(cancel,submit);form.append(actions);
  form.onsubmit=e=>{
    e.preventDefault();const d=new FormData(form),book=state.books.find(x=>x.id===d.get('bookId'));if(!book)return;
-   const minutes=num(d.get('minutes'),0,6000),pages=book.format==='audio'?0:Math.round(num(d.get('pages'),0,20000));
-   if(minutes===0&&pages===0){alert('Enter reading or listening time, or pages read.');return;}
-   if(book.format==='audio'&&book.audioMinutes)book.audioProgress=Math.min(book.audioMinutes,book.audioProgress+Math.round(minutes));
-   if(book.format==='physical'&&pages&&book.pages)book.current=Math.min(book.pages,book.current+pages);
-   if(book.status==='tbr')book.status='reading';
-   const complete=book.format==='audio'?(book.audioMinutes>0&&book.audioProgress>=book.audioMinutes):(book.pages>0&&book.current>=book.pages);
-   if(complete&&book.status==='reading'){book.status='finished';book.finished=today();}
-   state.sessions.push({id:uid(),bookId:book.id,date:String(d.get('date')||today()),seconds:Math.round(minutes*60),pages});
+   const minutes=num(d.get('minutes'),0,6000);
+   if(minutes===0){alert('Enter the number of minutes.');return;}
+   state.sessions.push({id:uid(),bookId:book.id,date:String(d.get('date')||today()),seconds:Math.round(minutes*60),pages:0});
    if(save()){closeModal();render();changeView('log')}
  };
  $('modal-body').append(form);
 }
-function showSettings(){openModal('Your cozy corner ⚙','settings');const body=$('modal-body');const line=el('div','settings-line');const detail=el('div');detail.append(el('label',null,'Annual book goal'),el('small',null,'Adjust your reading challenge anytime.'));const number=el('input','goal-input');number.type='number';number.min=1;number.max=999;number.value=state.goal;number.setAttribute('aria-label','Annual reading goal');number.addEventListener('change',()=>{state.goal=Math.round(num(number.value,1,999));number.value=state.goal;if(save())render()});line.append(detail,number);body.append(line);const exportRow=el('div','settings-line');const desc=el('div');desc.append(el('label',null,'Save a library backup'),el('small',null,'Your books, progress, reviews, ratings, goal, and reading sessions in an editable JSON file.'));const down=el('button','secondary','⬇ Backup');down.onclick=backup;exportRow.append(desc,down);body.append(exportRow);const importRow=el('div','settings-line');const impDesc=el('div');impDesc.append(el('label',null,'Restore a library backup'),el('small',null,'Replaces the data on this device. Download a current backup first.'));const up=el('button','secondary','↑ Import');up.onclick=()=>$('backup-file').click();importRow.append(impDesc,up);body.append(importRow);const csvRow=el('div','settings-line');const csvDesc=el('div');csvDesc.append(el('label',null,'Export book list (CSV)'),el('small',null,'For spreadsheets and personal archives. JSON backups restore your library.'));const csv=el('button','secondary','⬇ CSV');csv.onclick=exportCsv;csvRow.append(csvDesc,csv);body.append(csvRow);body.append(el('p','muted','This first version stores everything locally on this device. It does not sync across your phone, computer, or browser automatically. Always keep a backup file.'))}
+function showSettings(){openModal('Your cozy corner ⚙','settings');const body=$('modal-body');const line=el('div','settings-line');const detail=el('div');detail.append(el('label',null,'Annual book goal'),el('small',null,'Adjust your reading challenge anytime.'));const number=el('input','goal-input');number.type='number';number.min=1;number.max=999;number.value=state.goal;number.setAttribute('aria-label','Annual reading goal');number.addEventListener('change',()=>{state.goal=Math.round(num(number.value,1,999));number.value=state.goal;if(save())render()});line.append(detail,number);body.append(line);const exportRow=el('div','settings-line');const desc=el('div');desc.append(el('label',null,'Save a library backup'),el('small',null,'Your books, shelf statuses, reviews, ratings, goal, and optional reading sessions in a JSON file.'));const down=el('button','secondary','⬇ Backup');down.onclick=backup;exportRow.append(desc,down);body.append(exportRow);const importRow=el('div','settings-line');const impDesc=el('div');impDesc.append(el('label',null,'Restore a library backup'),el('small',null,'Replaces the data on this device. Download a current backup first.'));const up=el('button','secondary','↑ Import');up.onclick=()=>$('backup-file').click();importRow.append(impDesc,up);body.append(importRow);const csvRow=el('div','settings-line');const csvDesc=el('div');csvDesc.append(el('label',null,'Export book list (CSV)'),el('small',null,'For spreadsheets and personal archives. JSON backups restore your library.'));const csv=el('button','secondary','⬇ CSV');csv.onclick=exportCsv;csvRow.append(csvDesc,csv);body.append(csvRow);body.append(el('p','muted','This first version stores everything locally on this device. It does not sync across your phone, computer, or browser automatically. Always keep a backup file.'))}
 async function sendFile(blob,name){try{if(typeof File!=='undefined'&&navigator.share&&navigator.canShare){const file=new File([blob],name,{type:blob.type});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Chapter Nook backup'});return}catch(e){if(e.name==='AbortError')return}}}}catch(e){}const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function backup(){const payload={format:'chapter-nook-backup',version:1,exported:new Date().toISOString(),data:state};sendFile(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'chapter-nook-backup-'+today()+'.json')}
 function exportCsv(){
@@ -336,15 +324,12 @@ $('backup-file').addEventListener('change',async e=>{const file=e.target.files?.
 function updateClock(){const started=state.timer?.startedAt||null;const seconds=started?Math.max(0,Math.floor((Date.now()-started)/1000)):0;const h=String(Math.floor(seconds/3600)).padStart(2,'0'),m=String(Math.floor(seconds%3600/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');$('timer-clock').textContent=h+':'+m+':'+s}
 $('timer-start').onclick=()=>{const bookId=$('timer-book').value;if(!bookId)return;state.timer={bookId,startedAt:Date.now()};if(save())renderLog()};
 $('timer-stop').onclick=()=>{
- if(!state.timer)return;const {bookId,startedAt}=state.timer;
- const elapsed=Math.max(1,Math.round((Date.now()-startedAt)/1000));
+ if(!state.timer)return;
+ const {bookId,startedAt}=state.timer,elapsed=Math.max(1,Math.round((Date.now()-startedAt)/1000));
  state.timer=null;state.sessions.push({id:uid(),bookId,date:today(),seconds:elapsed,pages:0});
  const book=state.books.find(x=>x.id===bookId);
- if(book&&book.format==='audio'&&book.audioMinutes){
-   book.audioProgress=Math.min(book.audioMinutes,book.audioProgress+Math.round(elapsed/60));
-   if(book.audioProgress===book.audioMinutes&&book.status==='reading'){book.status='finished';book.finished=today();}
- }
- if(save())render();alert('Session saved! '+fmtTime(elapsed)+(book?.format==='audio'?' 🎧':' 📖'));
+ if(save())render();
+ alert('Session saved! '+fmtTime(elapsed)+(book?.format==='audio'?' 🎧':' 📖'));
 };setInterval(updateClock,1000);
 $('add-main').onclick=showCatalogSearch;$('add-second').onclick=showCatalogSearch;$('open-timer').onclick=()=>changeView('log');$('log-new').onclick=()=>showLogForm();$('settings').onclick=showSettings;$('modal-close').onclick=closeModal;$('overlay').onclick=e=>{if(e.target===$('overlay'))closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('overlay').hidden)closeModal()});document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>changeView(b.dataset.view));$('search').addEventListener('input',e=>{search=e.target.value.toLocaleLowerCase().trim();renderShelves()});$('filter').addEventListener('change',e=>{filter=e.target.value;renderShelves()});$('refresh').onclick=async()=>{if(!navigator.onLine){alert('Connect to the internet to check for updates. Your books are saved locally.');return}const b=$('refresh');b.disabled=true;b.textContent='↻ Checking…';const url=new URL(window.location.href);url.searchParams.set('fresh',Date.now().toString());try{const response=await fetch(url.toString(),{cache:'no-store'});if(!response.ok)throw Error('Fetch failed');location.replace(url.toString())}catch(e){b.disabled=false;b.textContent='↻ Refresh';alert('Could not refresh. Your books and progress were not changed.')}};
 render();
