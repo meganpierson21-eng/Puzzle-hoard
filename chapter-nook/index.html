@@ -243,45 +243,50 @@ function showBookForm(id,prefill){
  $('modal-body').append(form);
  if(!prefill)setTimeout(()=>$('f-title')?.focus(),50);
 }
+function updateBookStatus(id,status){
+ const book=state.books.find(b=>b.id===id);
+ if(!book||!ALL.includes(status))return;
+ book.status=status;
+ if(status==='finished'){book.finished=book.finished||today();}
+ else{
+   book.finished='';
+   if(status==='reading'&&!book.started)book.started=today();
+ }
+ if(save()){closeModal();render();}
+}
 function showDetail(id){
- const b=state.books.find(x=>x.id===id);if(!b)return;modalBookId=id;openModal('Book details','detail');
+ const b=state.books.find(x=>x.id===id);if(!b)return;
+ modalBookId=id;openModal('Book details','detail');
  const body=$('modal-body'),detail=el('div','book-detail'),cover=el('div','mini-cover big-cover',b.title);
  cover.style.setProperty('--book-light',bookColor(b)[0]);cover.style.setProperty('--book-dark',bookColor(b)[1]);addCoverArtwork(cover,b);
  const info=el('div','details');info.append(el('h3',null,b.title),el('p',null,'by '+b.author));
- info.append(el('span','pill',b.status==='finished'?'✓ Finished':b.status==='reading'?'☕ Currently reading':'♡ Want to read'));
+ const statusLabels={reading:'☕ In Progress',finished:'✓ Complete',tbr:'♡ Want to Read'};
+ info.append(el('span','pill',statusLabels[b.status]||'♡ Want to Read'));
  info.append(el('span','pill',b.format==='audio'?'🎧 Audiobook':'📖 Physical book'));
  if(b.rating)info.append(el('div','pill','★'.repeat(b.rating)));
- info.append(el('p',null,b.genre));detail.append(cover,info);body.append(detail);
- const audio=b.format==='audio',total=audio?b.audioMinutes:b.pages,current=audio?b.audioProgress:b.current;
- if(total){
-   const progress=el('div','card');progress.style.boxShadow='none';
-   progress.append(el('strong',null,audio?fmtTime(current*60)+' / '+fmtTime(total*60):current+' / '+total+' pages'));
-   const meter=el('div','goal-bar'),fill=el('span');fill.style.width=Math.round(current/total*100)+'%';meter.append(fill);progress.append(meter);
-   if(b.status!=='finished'){
-     const row=el('div','progress-input');row.append(el('label',null,audio?'Minutes listened:':'Current page:'));
-     const input=el('input');input.type='number';input.min=0;input.max=total;input.value=current;input.setAttribute('aria-label',audio?'Minutes listened':'Current page');
-     const save=el('button','secondary',audio?'Update listening':'Update pages');
-     save.onclick=()=>{
-       const value=Math.round(num(input.value,0,total));
-       if(audio)b.audioProgress=value;else b.current=value;
-       if(value===total&&confirm('Finished this book? Move it to your Finished shelf?')){b.status='finished';b.finished=today()}
-       saveStateAndClose();
-     };
-     row.append(input,save);progress.append(row);
-   }
-   body.append(progress);
- }else{
-   body.append(el('p','muted',audio?'Add the audiobook duration in Edit book to track listening progress.':'Add a page count in Edit book to track progress.'));
- }
+ if(b.genre)info.append(el('p',null,b.genre));
+ if(b.started)info.append(el('p',null,'Started: '+fmtDate(b.started)));
+ if(b.finished)info.append(el('p',null,'Completed: '+fmtDate(b.finished)));
+ detail.append(cover,info);body.append(detail);
+ body.append(el('h4',null,'Move to shelf'));
+ const actions=el('div','status-actions');
+ [['reading','☕ In Progress'],['finished','✓ Complete'],['tbr','♡ Want to Read']].forEach(([status,label])=>{
+   const button=el('button',b.status===status?'secondary':'primary',label);button.type='button';
+   button.disabled=b.status===status;
+   button.onclick=()=>updateBookStatus(id,status);actions.append(button);
+ });
+ body.append(actions);
  if(b.notes)body.append(el('h4',null,'My thoughts'),el('p','muted',b.notes));
  const buttons=el('div','modal-actions');
  const edit=el('button','primary','✎ Edit book');edit.onclick=()=>showBookForm(id);
- const log=el('button','secondary',audio?'🎧 Log listening':'⏱ Log reading');log.onclick=()=>showLogForm(id);
+ const log=el('button','secondary',b.format==='audio'?'🎧 Log listening':'⏱ Log reading');log.onclick=()=>showLogForm(id);
  const del=el('button','danger','Delete');
  del.onclick=()=>{
-   if(!confirm('Delete '+b.title+' and its sessions? This cannot be undone unless you have a backup.'))return;
-   state.books=state.books.filter(x=>x.id!==id);state.sessions=state.sessions.filter(x=>x.bookId!==id);
-   if(state.timer?.bookId===id)state.timer=null;saveStateAndClose();
+   if(!confirm('Delete '+b.title+' and its reading sessions? This cannot be undone unless you have a backup.'))return;
+   state.books=state.books.filter(x=>x.id!==id);
+   state.sessions=state.sessions.filter(x=>x.bookId!==id);
+   if(state.timer?.bookId===id)state.timer=null;
+   saveStateAndClose();
  };
  buttons.append(log,edit,del);body.append(buttons);
 }
