@@ -95,9 +95,29 @@ function totalSeconds(){return state.sessions.reduce((s,x)=>s+x.seconds,0)}
 function fmtTime(seconds){const mins=Math.round(seconds/60);if(mins<60)return mins+'m';const h=Math.floor(mins/60),m=mins%60;return h+'h'+(m?' '+m+'m':'')}
 function finishedThisYear(){return state.books.filter(x=>x.status==='finished'&&x.finished.startsWith(String(CURRENT_YEAR))).length}
 function bookColor(b){return PALETTE[b.color%PALETTE.length]}
+function addCoverArtwork(node,b){
+ if(!b.coverId)return;
+ const img=el('img');img.src='https://covers.openlibrary.org/b/id/'+b.coverId+'-M.jpg';
+ img.alt='Cover of '+b.title;img.loading='lazy';
+ img.onerror=()=>{img.remove();node.textContent=b.title};
+ node.replaceChildren(img);
+}
 function changeView(view){if(!['shelf','log','insights'].includes(view))return;currentView=view;document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==view);document.querySelectorAll('.navbtn').forEach(x=>x.setAttribute('aria-selected',String(x.dataset.view===view)));render();window.scrollTo({top:0,behavior:'instant'})}
 function render(){const count=finishedThisYear();document.querySelectorAll('.year').forEach(x=>x.textContent=CURRENT_YEAR);$('stat-finished').textContent=count;$('stat-pages').textContent=state.books.reduce((a,b)=>a+(b.format==='audio'?0:b.current),0).toLocaleString();$('stat-time').textContent=fmtTime(totalSeconds());$('goal-year').textContent=CURRENT_YEAR+' Reading Challenge';$('goal-caption').textContent=count+' of '+state.goal+' books finished';$('goal-num').textContent=count+' / '+state.goal;$('goal-progress').style.width=Math.min(100,count/state.goal*100)+'%';renderNow();renderShelves();renderLog();renderInsights();}
-function renderNow(){const area=$('currently-reading');area.replaceChildren();const book=state.books.find(x=>x.status==='reading');if(!book)return;const card=el('div','card');const section=el('div','section-title');section.append(el('h2',null,'Currently reading'));card.append(section);const row=el('div','now-card');const cover=el('div','mini-cover',book.title);cover.style.setProperty('--book-light',bookColor(book)[0]);cover.style.setProperty('--book-dark',bookColor(book)[1]);const body=el('div','now-body');body.append(el('b',null,book.title),el('p',null,book.author));const meter=el('div','small-meter'),fill=el('span');fill.style.width=(book.pages?Math.round(book.current/book.pages*100):0)+'%';meter.append(fill);body.append(meter,el('small','muted',book.pages?book.current+' / '+book.pages+' pages':'Add page count to track progress'));const btn=el('button','outline','Update');btn.onclick=()=>showDetail(book.id);row.append(cover,body,btn);card.append(row);area.append(card)}
+function renderNow(){
+ const area=$('currently-reading');area.replaceChildren();
+ const book=state.books.find(x=>x.status==='reading');if(!book)return;
+ const card=el('div','card'),section=el('div','section-title');section.append(el('h2',null,'Currently reading'));card.append(section);
+ const row=el('div','now-card'),cover=el('div','mini-cover',book.title);
+ cover.style.setProperty('--book-light',bookColor(book)[0]);cover.style.setProperty('--book-dark',bookColor(book)[1]);addCoverArtwork(cover,book);
+ const body=el('div','now-body');
+ const audio=book.format==='audio',total=audio?book.audioMinutes:book.pages,current=audio?book.audioProgress:book.current;
+ body.append(el('b',null,book.title),el('p',null,(audio?'🎧 Audiobook · ':'📖 Physical · ')+book.author));
+ const meter=el('div','small-meter'),fill=el('span');fill.style.width=(total?Math.round(current/total*100):0)+'%';meter.append(fill);
+ const label=total?(audio?fmtTime(current*60)+' / '+fmtTime(total*60):current+' / '+total+' pages'):(audio?'Add listening duration to track progress':'Add page count to track progress');
+ body.append(meter,el('small','muted',label));
+ const btn=el('button','outline','Update');btn.onclick=()=>showDetail(book.id);row.append(cover,body,btn);card.append(row);area.append(card);
+}
 function spine(book){const b=el('button','book');b.type='button';b.title=book.title+' by '+book.author;b.setAttribute('aria-label',b.title);b.style.setProperty('--book-light',bookColor(book)[0]);b.style.setProperty('--book-dark',bookColor(book)[1]);b.style.setProperty('--h',Math.max(118,Math.min(186,126+book.title.length%12*4))+'px');b.append(el('span','spine-title',book.title));b.onclick=()=>showDetail(book.id);return b}
 function renderShelves(){const root=$('shelves');root.replaceChildren();let books=state.books.filter(b=>(filter==='all'||filter===b.status)&&(!search||(b.title+' '+b.author+' '+b.genre).toLocaleLowerCase().includes(search)));if(state.books.length===0){const outer=el('div','card empty-panel');outer.append(el('div','em','📚'),el('h3',null,'Your story starts with one book'),el('p',null,'Add the books you’re reading, finished, or saving for later. Your very own bookshelf will grow with you.'));const btn=el('button','primary','＋ Add my first book');btn.onclick=()=>showBookForm();outer.append(btn);root.append(outer);return}const groups=[['reading','Currently Reading','☕'],['finished','Finished Books','✨'],['tbr','Want to Read','🌷']];let any=false;groups.forEach(([status,label,emoji])=>{const matches=books.filter(b=>b.status===status).sort((a,b)=>a.title.localeCompare(b.title));if(!matches.length)return;any=true;const panel=el('section','shelf-panel');const title=el('div','shelf-title');title.append(el('h3',null,emoji+' '+label),el('small',null,matches.length+' book'+(matches.length===1?'':'s')));panel.append(title,el('div','stringlights'));const bookRow=el('div','bookshelf');matches.forEach(b=>bookRow.append(spine(b)));panel.append(bookRow,el('div','shelf-board'));root.append(panel)});if(!any)root.append(el('div','card empty-panel','No matching books found. Try changing your search or filter.'))}
 function renderLog(){const sel=$('timer-book'),previous=sel.value;sel.replaceChildren();const books=state.books.filter(b=>b.status==='reading'||b.status==='tbr');if(state.timer&&state.books.some(b=>b.id===state.timer.bookId)&&!books.some(b=>b.id===state.timer.bookId))books.unshift(state.books.find(b=>b.id===state.timer.bookId));if(!books.length){sel.append(new Option('Add a book first',''));sel.disabled=true}else{sel.disabled=!!state.timer;books.forEach(b=>sel.append(new Option(b.title,b.id)));sel.value=state.timer?.bookId||previous;if(!sel.value&&books[0])sel.value=books[0].id}$('timer-start').disabled=!!state.timer||!books.length;$('timer-stop').disabled=!state.timer;$('timer-subtitle').textContent=state.timer?'Reading session in progress…':'Settle in with a good book';updateClock();const root=$('session-list');root.replaceChildren();$('sessions-count').textContent=state.sessions.length+' sessions';const sessions=state.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,25);if(!sessions.length){root.append(el('div','empty-panel muted','Nothing logged yet. Start a reading timer or add a session manually.'));return}sessions.forEach(s=>{const b=state.books.find(x=>x.id===s.bookId);if(!b)return;const row=el('div','log-entry');row.append(el('span','day',fmtDate(s.date).replace(/, \d{4}/,'')));const body=el('div');body.append(el('b',null,b.title),el('small',null,fmtTime(s.seconds)+(s.pages?' · '+s.pages+' pages read':'')));row.append(body);root.append(row)})}
@@ -210,16 +230,104 @@ function showBookForm(id,prefill){
  $('modal-body').append(form);
  if(!prefill)setTimeout(()=>$('f-title')?.focus(),50);
 }
-function showDetail(id){const b=state.books.find(x=>x.id===id);if(!b)return;modalBookId=id;openModal('Book details','detail');const body=$('modal-body');const detail=el('div','book-detail');const cover=el('div','mini-cover big-cover',b.title);cover.style.setProperty('--book-light',bookColor(b)[0]);cover.style.setProperty('--book-dark',bookColor(b)[1]);const info=el('div','details');info.append(el('h3',null,b.title),el('p',null,'by '+b.author));const label=el('span','pill',b.status==='finished'?'✓ Finished':b.status==='reading'?'☕ Currently reading':'♡ Want to read');info.append(label);if(b.rating)info.append(el('div','pill','★'.repeat(b.rating)));info.append(el('p',null,b.genre));detail.append(cover,info);body.append(detail);if(b.pages){const progress=el('div','card');progress.style.boxShadow='none';progress.append(el('strong',null,b.current+' / '+b.pages+' pages'));const meter=el('div','goal-bar');const fill=el('span');fill.style.width=Math.round(b.current/b.pages*100)+'%';meter.append(fill);progress.append(meter);if(b.status!=='finished'){const row=el('div','progress-input');row.append(el('label',null,'Current page:'));const page=el('input');page.type='number';page.min=0;page.max=b.pages;page.value=b.current;page.setAttribute('aria-label','Current page');const save=el('button','secondary','Update pages');save.onclick=()=>{b.current=Math.round(num(page.value,0,b.pages));if(b.current===b.pages&&b.pages>0&&confirm('Finished the book? Move it to your Finished shelf?')){b.status='finished';b.finished=today()}saveStateAndClose()};row.append(page,save);progress.append(row)}body.append(progress)}if(b.notes){body.append(el('h4',null,'My thoughts'),el('p','muted',b.notes))}const buttons=el('div','modal-actions');const edit=el('button','primary','✎ Edit book');edit.onclick=()=>showBookForm(id);const log=el('button','secondary','⏱ Log reading');log.onclick=()=>showLogForm(id);const del=el('button','danger','Delete');del.onclick=()=>{if(!confirm('Delete '+b.title+' and its reading sessions? This cannot be undone unless you have a backup.'))return;state.books=state.books.filter(x=>x.id!==id);state.sessions=state.sessions.filter(x=>x.bookId!==id);if(state.timer?.bookId===id)state.timer=null;saveStateAndClose()};buttons.append(log,edit,del);body.append(buttons)}
+function showDetail(id){
+ const b=state.books.find(x=>x.id===id);if(!b)return;modalBookId=id;openModal('Book details','detail');
+ const body=$('modal-body'),detail=el('div','book-detail'),cover=el('div','mini-cover big-cover',b.title);
+ cover.style.setProperty('--book-light',bookColor(b)[0]);cover.style.setProperty('--book-dark',bookColor(b)[1]);addCoverArtwork(cover,b);
+ const info=el('div','details');info.append(el('h3',null,b.title),el('p',null,'by '+b.author));
+ info.append(el('span','pill',b.status==='finished'?'✓ Finished':b.status==='reading'?'☕ Currently reading':'♡ Want to read'));
+ info.append(el('span','pill',b.format==='audio'?'🎧 Audiobook':'📖 Physical book'));
+ if(b.rating)info.append(el('div','pill','★'.repeat(b.rating)));
+ info.append(el('p',null,b.genre));detail.append(cover,info);body.append(detail);
+ const audio=b.format==='audio',total=audio?b.audioMinutes:b.pages,current=audio?b.audioProgress:b.current;
+ if(total){
+   const progress=el('div','card');progress.style.boxShadow='none';
+   progress.append(el('strong',null,audio?fmtTime(current*60)+' / '+fmtTime(total*60):current+' / '+total+' pages'));
+   const meter=el('div','goal-bar'),fill=el('span');fill.style.width=Math.round(current/total*100)+'%';meter.append(fill);progress.append(meter);
+   if(b.status!=='finished'){
+     const row=el('div','progress-input');row.append(el('label',null,audio?'Minutes listened:':'Current page:'));
+     const input=el('input');input.type='number';input.min=0;input.max=total;input.value=current;input.setAttribute('aria-label',audio?'Minutes listened':'Current page');
+     const save=el('button','secondary',audio?'Update listening':'Update pages');
+     save.onclick=()=>{
+       const value=Math.round(num(input.value,0,total));
+       if(audio)b.audioProgress=value;else b.current=value;
+       if(value===total&&confirm('Finished this book? Move it to your Finished shelf?')){b.status='finished';b.finished=today()}
+       saveStateAndClose();
+     };
+     row.append(input,save);progress.append(row);
+   }
+   body.append(progress);
+ }else{
+   body.append(el('p','muted',audio?'Add the audiobook duration in Edit book to track listening progress.':'Add a page count in Edit book to track progress.'));
+ }
+ if(b.notes)body.append(el('h4',null,'My thoughts'),el('p','muted',b.notes));
+ const buttons=el('div','modal-actions');
+ const edit=el('button','primary','✎ Edit book');edit.onclick=()=>showBookForm(id);
+ const log=el('button','secondary',audio?'🎧 Log listening':'⏱ Log reading');log.onclick=()=>showLogForm(id);
+ const del=el('button','danger','Delete');
+ del.onclick=()=>{
+   if(!confirm('Delete '+b.title+' and its sessions? This cannot be undone unless you have a backup.'))return;
+   state.books=state.books.filter(x=>x.id!==id);state.sessions=state.sessions.filter(x=>x.bookId!==id);
+   if(state.timer?.bookId===id)state.timer=null;saveStateAndClose();
+ };
+ buttons.append(log,edit,del);body.append(buttons);
+}
 function saveStateAndClose(){if(save()){closeModal();render()}}
-function showLogForm(id){const books=state.books; if(!books.length){alert('Add a book first.');return}openModal('Log a reading session','log');const form=el('form');const grid=el('div','form-grid');const options=books.map(b=>[b.id,b.title]);grid.append(field('Book','select','bookId',id||options[0][0],{options,full:true}),field('Date','date','date',today()),field('Minutes read','number','minutes',20,{min:0,max:6000}),field('Pages read (optional)','number','pages',0,{min:0,max:20000}));form.append(grid);const tip=el('p','muted','Pages read will also be added to your current page count for that book.');form.append(tip);const actions=el('div','modal-actions');const cancel=el('button','secondary','Cancel');cancel.type='button';cancel.onclick=closeModal;const submit=el('button','primary','Save reading session');submit.type='submit';actions.append(cancel,submit);form.append(actions);form.onsubmit=e=>{e.preventDefault();const d=new FormData(form),book=state.books.find(x=>x.id===d.get('bookId'));if(!book)return;const minutes=num(d.get('minutes'),0,6000),pages=Math.round(num(d.get('pages'),0,20000));if(minutes===0&&pages===0){alert('Enter reading time or pages read.');return}if(pages&&book.pages)book.current=Math.min(book.pages,book.current+pages);if(book.status==='tbr')book.status='reading';if(book.current===book.pages&&book.pages>0&&book.status==='reading'){book.status='finished';book.finished=today()}state.sessions.push({id:uid(),bookId:book.id,date:String(d.get('date')||today()),seconds:Math.round(minutes*60),pages});if(save()){closeModal();render();changeView('log')}};bodyAppend(form);function bodyAppend(x){$('modal-body').append(x)}}
+function showLogForm(id){
+ const books=state.books;if(!books.length){alert('Add a book first.');return;}
+ openModal('Log a reading session','log');
+ const form=el('form'),grid=el('div','form-grid'),options=books.map(b=>[b.id,b.title]);
+ const bookField=field('Book','select','bookId',id||options[0][0],{options,full:true}),date=field('Date','date','date',today());
+ date.classList.add('date-field');
+ const minutesField=field('Minutes reading/listening','number','minutes',20,{min:0,max:6000});
+ const pagesField=field('Pages read (optional)','number','pages',0,{min:0,max:20000});
+ const tip=el('p','muted');
+ grid.append(bookField,date,minutesField,pagesField);form.append(grid,tip);
+ const check=()=>{
+   const b=books.find(x=>x.id===bookField.querySelector('select').value),audio=b?.format==='audio';
+   pagesField.hidden=!!audio;
+   tip.textContent=audio?'Listening minutes also update your audiobook progress.':'Pages read also update your current page count.';
+ };
+ bookField.querySelector('select').onchange=check;check();
+ const actions=el('div','modal-actions'),cancel=el('button','secondary','Cancel'),submit=el('button','primary','Save session');
+ cancel.type='button';cancel.onclick=closeModal;submit.type='submit';actions.append(cancel,submit);form.append(actions);
+ form.onsubmit=e=>{
+   e.preventDefault();const d=new FormData(form),book=state.books.find(x=>x.id===d.get('bookId'));if(!book)return;
+   const minutes=num(d.get('minutes'),0,6000),pages=book.format==='audio'?0:Math.round(num(d.get('pages'),0,20000));
+   if(minutes===0&&pages===0){alert('Enter reading or listening time, or pages read.');return;}
+   if(book.format==='audio'&&book.audioMinutes)book.audioProgress=Math.min(book.audioMinutes,book.audioProgress+Math.round(minutes));
+   if(book.format==='physical'&&pages&&book.pages)book.current=Math.min(book.pages,book.current+pages);
+   if(book.status==='tbr')book.status='reading';
+   const complete=book.format==='audio'?(book.audioMinutes>0&&book.audioProgress>=book.audioMinutes):(book.pages>0&&book.current>=book.pages);
+   if(complete&&book.status==='reading'){book.status='finished';book.finished=today();}
+   state.sessions.push({id:uid(),bookId:book.id,date:String(d.get('date')||today()),seconds:Math.round(minutes*60),pages});
+   if(save()){closeModal();render();changeView('log')}
+ };
+ $('modal-body').append(form);
+}
 function showSettings(){openModal('Your cozy corner ⚙','settings');const body=$('modal-body');const line=el('div','settings-line');const detail=el('div');detail.append(el('label',null,'Annual book goal'),el('small',null,'Adjust your reading challenge anytime.'));const number=el('input','goal-input');number.type='number';number.min=1;number.max=999;number.value=state.goal;number.setAttribute('aria-label','Annual reading goal');number.addEventListener('change',()=>{state.goal=Math.round(num(number.value,1,999));number.value=state.goal;if(save())render()});line.append(detail,number);body.append(line);const exportRow=el('div','settings-line');const desc=el('div');desc.append(el('label',null,'Save a library backup'),el('small',null,'Your books, progress, reviews, ratings, goal, and reading sessions in an editable JSON file.'));const down=el('button','secondary','⬇ Backup');down.onclick=backup;exportRow.append(desc,down);body.append(exportRow);const importRow=el('div','settings-line');const impDesc=el('div');impDesc.append(el('label',null,'Restore a library backup'),el('small',null,'Replaces the data on this device. Download a current backup first.'));const up=el('button','secondary','↑ Import');up.onclick=()=>$('backup-file').click();importRow.append(impDesc,up);body.append(importRow);const csvRow=el('div','settings-line');const csvDesc=el('div');csvDesc.append(el('label',null,'Export book list (CSV)'),el('small',null,'For spreadsheets and personal archives. JSON backups restore your library.'));const csv=el('button','secondary','⬇ CSV');csv.onclick=exportCsv;csvRow.append(csvDesc,csv);body.append(csvRow);body.append(el('p','muted','This first version stores everything locally on this device. It does not sync across your phone, computer, or browser automatically. Always keep a backup file.'))}
 async function sendFile(blob,name){try{if(typeof File!=='undefined'&&navigator.share&&navigator.canShare){const file=new File([blob],name,{type:blob.type});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Chapter Nook backup'});return}catch(e){if(e.name==='AbortError')return}}}}catch(e){}const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function backup(){const payload={format:'chapter-nook-backup',version:1,exported:new Date().toISOString(),data:state};sendFile(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'chapter-nook-backup-'+today()+'.json')}
-function exportCsv(){const rows=[['Title','Author','Status','Genre','Pages','Current Page','Rating','Date Finished','Review'],...state.books.map(b=>[b.title,b.author,b.status,b.genre,b.pages,b.current,b.rating,b.finished,b.notes])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');sendFile(new Blob(['\ufeff'+csv],{type:'text/csv'}),'chapter-nook-books-'+today()+'.csv')}
+function exportCsv(){
+ const rows=[['Title','Author','Format','Status','Genre','Pages','Current Page','Audio Length (minutes)','Minutes Listened','Rating','Date Finished','Review'],
+ ...state.books.map(b=>[b.title,b.author,b.format==='audio'?'Audiobook':'Physical',b.status,b.genre,b.pages,b.current,b.audioMinutes,b.audioProgress,b.rating,b.finished,b.notes])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ sendFile(new Blob(['\ufeff'+csv],{type:'text/csv'}),'chapter-nook-books-'+today()+'.csv');
+}
 $('backup-file').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>12*1024*1024)throw Error('Backup exceeds 12 MB.');const raw=JSON.parse(await file.text());if(raw.format!=='chapter-nook-backup')throw Error('Not a Chapter Nook backup.');const imported=validateState(raw.data);if(!confirm('Restore '+imported.books.length+' books and '+imported.sessions.length+' sessions? This REPLACES the library on this device.'))return;const old=state;state=imported;if(!save()){state=old;return}closeModal();render();alert('Library restored! 📚')}catch(error){alert('Could not import: '+error.message)}finally{e.target.value=''}});
 function updateClock(){const started=state.timer?.startedAt||null;const seconds=started?Math.max(0,Math.floor((Date.now()-started)/1000)):0;const h=String(Math.floor(seconds/3600)).padStart(2,'0'),m=String(Math.floor(seconds%3600/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');$('timer-clock').textContent=h+':'+m+':'+s}
-$('timer-start').onclick=()=>{const bookId=$('timer-book').value;if(!bookId)return;state.timer={bookId,startedAt:Date.now()};if(save())renderLog()};$('timer-stop').onclick=()=>{if(!state.timer)return;const {bookId,startedAt}=state.timer;const elapsed=Math.max(1,Math.round((Date.now()-startedAt)/1000));state.timer=null;state.sessions.push({id:uid(),bookId,date:today(),seconds:elapsed,pages:0});if(save())render();alert('Reading session saved! '+fmtTime(elapsed)+' 📖')};setInterval(updateClock,1000);
+$('timer-start').onclick=()=>{const bookId=$('timer-book').value;if(!bookId)return;state.timer={bookId,startedAt:Date.now()};if(save())renderLog()};
+$('timer-stop').onclick=()=>{
+ if(!state.timer)return;const {bookId,startedAt}=state.timer;
+ const elapsed=Math.max(1,Math.round((Date.now()-startedAt)/1000));
+ state.timer=null;state.sessions.push({id:uid(),bookId,date:today(),seconds:elapsed,pages:0});
+ const book=state.books.find(x=>x.id===bookId);
+ if(book&&book.format==='audio'&&book.audioMinutes){
+   book.audioProgress=Math.min(book.audioMinutes,book.audioProgress+Math.round(elapsed/60));
+   if(book.audioProgress===book.audioMinutes&&book.status==='reading'){book.status='finished';book.finished=today();}
+ }
+ if(save())render();alert('Session saved! '+fmtTime(elapsed)+(book?.format==='audio'?' 🎧':' 📖'));
+};setInterval(updateClock,1000);
 $('add-main').onclick=showCatalogSearch;$('add-second').onclick=showCatalogSearch;$('open-timer').onclick=()=>changeView('log');$('log-new').onclick=()=>showLogForm();$('settings').onclick=showSettings;$('modal-close').onclick=closeModal;$('overlay').onclick=e=>{if(e.target===$('overlay'))closeModal()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('overlay').hidden)closeModal()});document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>changeView(b.dataset.view));$('search').addEventListener('input',e=>{search=e.target.value.toLocaleLowerCase().trim();renderShelves()});$('filter').addEventListener('change',e=>{filter=e.target.value;renderShelves()});$('refresh').onclick=async()=>{if(!navigator.onLine){alert('Connect to the internet to check for updates. Your books are saved locally.');return}const b=$('refresh');b.disabled=true;b.textContent='↻ Checking…';const url=new URL(window.location.href);url.searchParams.set('fresh',Date.now().toString());try{const response=await fetch(url.toString(),{cache:'no-store'});if(!response.ok)throw Error('Fetch failed');location.replace(url.toString())}catch(e){b.disabled=false;b.textContent='↻ Refresh';alert('Could not refresh. Your books and progress were not changed.')}};
 render();
 })();
