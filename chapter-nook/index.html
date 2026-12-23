@@ -208,37 +208,27 @@ function showBookForm(id,prefill){
  if(!existing&&prefill)form.append(el('p','catalog-intro','Found in Open Library ✨ Check the edition, choose your format, and edit anything before saving.'));
  const title=field('Book title','text','title',p.title||'',{required:true,full:true,placeholder:'The story you loved…'});
  const author=field('Author','text','author',p.author||'',{full:true});
- const shelf=field('Shelf','select','status',p.status||'reading',{options:[['reading','Currently reading'],['finished','Finished'],['tbr','Want to read']]});
+ const shelf=field('Reading status','select','status',p.status||'reading',{options:[['reading','☕ In Progress'],['finished','✓ Complete'],['tbr','♡ Want to Read']]});
  const format=field('Format','select','format',p.format||'physical',{options:[['physical','📖 Physical book'],['audio','🎧 Audiobook']]});
  const genre=field('Genre','text','genre',p.genre||'',{full:true,placeholder:'Romance, Fantasy, Mystery…'});
- const physicalTotal=field('Total pages','number','pages',p.pages||0,{min:0,max:20000});
- const physicalCurrent=field('Current page','number','current',p.current||0,{min:0,max:20000});
- const audioTotal=field('Audiobook length (minutes)','number','audioMinutes',p.audioMinutes||0,{min:0,max:100000});
- const audioCurrent=field('Minutes listened','number','audioProgress',p.audioProgress||0,{min:0,max:100000});
- const fmtNote=el('div','format-note','Audiobook lengths vary by edition. Enter the duration shown in your audiobook player; progress will be tracked in minutes instead of pages.');
  const rating=field('Star rating','select','rating',p.rating||0,{options:[[0,'Not rated'],[1,'★ 1 star'],[2,'★★ 2 stars'],[3,'★★★ 3 stars'],[4,'★★★★ 4 stars'],[5,'★★★★★ 5 stars']]});
  const color=field('Spine color','select','color',p.color??0,{options:PALETTE.map((v,i)=>[i,['Rosewood','Sage','Honey','Dusty blue','Clay','Lilac','Olive','Plum','Terracotta'][i]])});
  const started=field('Started reading','date','started',p.started||''),finished=field('Finished reading','date','finished',p.finished||'');
  started.classList.add('date-field');finished.classList.add('date-field');
  const notes=field('Notes / review','textarea','notes',p.notes||'',{full:true,placeholder:'Favorite moments, quotes, what you thought…'});
- grid.append(title,author,shelf,format,genre,physicalTotal,physicalCurrent,audioTotal,audioCurrent,fmtNote,rating,color,started,finished,notes);
- function updateFormat(){
-   const audio=format.querySelector('select').value==='audio';
-   [physicalTotal,physicalCurrent].forEach(x=>x.hidden=audio);
-   [audioTotal,audioCurrent].forEach(x=>x.hidden=!audio);
-   fmtNote.hidden=!audio;
- }
- format.querySelector('select').onchange=updateFormat;updateFormat();
+ grid.append(title,author,shelf,format,genre,rating,color,started,finished,notes);
+ const note=el('p','book-description','Just pick a status — no page counts or minute-by-minute progress required.');
+ form.append(note);
  form.append(grid);formActions(form,!!existing);
  form.onsubmit=e=>{
    e.preventDefault();const d=new FormData(form),bookTitle=String(d.get('title')||'').trim();
    if(!bookTitle){alert('Add a title first.');return;}
    const kind=d.get('format')==='audio'?'audio':'physical';
-   const pages=Math.round(num(d.get('pages'),0,20000)),audioMinutes=Math.round(num(d.get('audioMinutes'),0,100000)),status=String(d.get('status')||'reading');
+   const pages=Math.round(num(p.pages,0,20000)),audioMinutes=Math.round(num(p.audioMinutes,0,100000)),status=String(d.get('status')||'reading');
    const book={
      id:existing?.id||uid(),title:bookTitle,author:String(d.get('author')||'').trim()||'Unknown author',
-     status,format:kind,pages,current:Math.round(num(d.get('current'),0,pages||20000)),
-     audioMinutes,audioProgress:Math.round(num(d.get('audioProgress'),0,audioMinutes||100000)),
+     status,format:kind,pages,current:Math.round(num(p.current,0,pages||20000)),
+     audioMinutes,audioProgress:Math.round(num(p.audioProgress,0,audioMinutes||100000)),
      rating:num(d.get('rating'),0,5),genre:String(d.get('genre')||'').trim()||'Other',
      notes:String(d.get('notes')||''),started:String(d.get('started')||''),
      finished:status==='finished'?String(d.get('finished')||today()):'',
