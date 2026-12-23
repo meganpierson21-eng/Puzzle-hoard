@@ -158,7 +158,58 @@ function showCatalogSearch(){
  };
  setTimeout(()=>input.focus(),70);
 }
-function showBookForm(id){const existing=id?state.books.find(b=>b.id===id):null;openModal(existing?'Edit your book':'Add a book','form');const form=el('form');const grid=el('div','form-grid');grid.append(field('Book title','text','title',existing?.title||'',{required:true,full:true,placeholder:'The story you loved…'}),field('Author','text','author',existing?.author||'',{full:true}),field('Shelf','select','status',existing?.status||'reading',{options:[['reading','Currently reading'],['finished','Finished'],['tbr','Want to read']]}),field('Genre','text','genre',existing?.genre||'Fiction',{placeholder:'Romance, Fantasy, Mystery…'}),field('Total pages','number','pages',existing?.pages||0,{min:0,max:20000}),field('Current page','number','current',existing?.current||0,{min:0,max:20000}),field('Star rating','select','rating',existing?.rating||0,{options:[[0,'Not rated'],[1,'★ 1 star'],[2,'★★ 2 stars'],[3,'★★★ 3 stars'],[4,'★★★★ 4 stars'],[5,'★★★★★ 5 stars']]}),field('Spine color','select','color',existing?.color??0,{options:PALETTE.map((v,i)=>[i,['Rosewood','Sage','Honey','Dusty blue','Clay','Lilac','Olive','Plum','Terracotta'][i]])}),field('Started reading','date','started',existing?.started||''),field('Finished reading','date','finished',existing?.finished||''),field('Notes / review','textarea','notes',existing?.notes||'',{full:true,placeholder:'Favorite moments, quotes, what you thought…'}));form.append(grid);formActions(form,!!existing);form.onsubmit=(e)=>{e.preventDefault();const data=new FormData(form);const title=String(data.get('title')||'').trim();if(!title){alert('Add a title first.');return}let pages=Math.round(num(data.get('pages'),0,20000)),current=Math.round(num(data.get('current'),0,pages||20000)),status=String(data.get('status')||'reading');const finished=status==='finished'?String(data.get('finished')||today()):'';if(status==='finished'&&pages)current=pages;const book={id:existing?.id||uid(),title,author:String(data.get('author')||'').trim()||'Unknown author',status,pages,current,rating:num(data.get('rating'),0,5),genre:String(data.get('genre')||'').trim()||'Other',notes:String(data.get('notes')||''),started:String(data.get('started')||''),finished,created:existing?.created||new Date().toISOString(),color:num(data.get('color'),0,8)};const valid=validateBook(book);if(existing){const pos=state.books.findIndex(x=>x.id===existing.id);state.books[pos]=valid}else state.books.push(valid);if(save()){closeModal();render()}};$('modal-body').append(form);setTimeout(()=>$('f-title')?.focus(),50)}
+function showBookForm(id,prefill){
+ const existing=id?state.books.find(b=>b.id===id):null,p=existing||prefill||{};
+ openModal(existing?'Edit your book':'Add a book','form');
+ const form=el('form'),grid=el('div','form-grid');
+ if(!existing&&prefill)form.append(el('p','catalog-intro','Found in Open Library ✨ Check the edition, choose your format, and edit anything before saving.'));
+ const title=field('Book title','text','title',p.title||'',{required:true,full:true,placeholder:'The story you loved…'});
+ const author=field('Author','text','author',p.author||'',{full:true});
+ const shelf=field('Shelf','select','status',p.status||'reading',{options:[['reading','Currently reading'],['finished','Finished'],['tbr','Want to read']]});
+ const format=field('Format','select','format',p.format||'physical',{options:[['physical','📖 Physical book'],['audio','🎧 Audiobook']]});
+ const genre=field('Genre','text','genre',p.genre||'',{full:true,placeholder:'Romance, Fantasy, Mystery…'});
+ const physicalTotal=field('Total pages','number','pages',p.pages||0,{min:0,max:20000});
+ const physicalCurrent=field('Current page','number','current',p.current||0,{min:0,max:20000});
+ const audioTotal=field('Audiobook length (minutes)','number','audioMinutes',p.audioMinutes||0,{min:0,max:100000});
+ const audioCurrent=field('Minutes listened','number','audioProgress',p.audioProgress||0,{min:0,max:100000});
+ const fmtNote=el('div','format-note','Audiobook lengths vary by edition. Enter the duration shown in your audiobook player; progress will be tracked in minutes instead of pages.');
+ const rating=field('Star rating','select','rating',p.rating||0,{options:[[0,'Not rated'],[1,'★ 1 star'],[2,'★★ 2 stars'],[3,'★★★ 3 stars'],[4,'★★★★ 4 stars'],[5,'★★★★★ 5 stars']]});
+ const color=field('Spine color','select','color',p.color??0,{options:PALETTE.map((v,i)=>[i,['Rosewood','Sage','Honey','Dusty blue','Clay','Lilac','Olive','Plum','Terracotta'][i]])});
+ const started=field('Started reading','date','started',p.started||''),finished=field('Finished reading','date','finished',p.finished||'');
+ started.classList.add('date-field');finished.classList.add('date-field');
+ const notes=field('Notes / review','textarea','notes',p.notes||'',{full:true,placeholder:'Favorite moments, quotes, what you thought…'});
+ grid.append(title,author,shelf,format,genre,physicalTotal,physicalCurrent,audioTotal,audioCurrent,fmtNote,rating,color,started,finished,notes);
+ function updateFormat(){
+   const audio=format.querySelector('select').value==='audio';
+   [physicalTotal,physicalCurrent].forEach(x=>x.hidden=audio);
+   [audioTotal,audioCurrent].forEach(x=>x.hidden=!audio);
+   fmtNote.hidden=!audio;
+ }
+ format.querySelector('select').onchange=updateFormat;updateFormat();
+ form.append(grid);formActions(form,!!existing);
+ form.onsubmit=e=>{
+   e.preventDefault();const d=new FormData(form),bookTitle=String(d.get('title')||'').trim();
+   if(!bookTitle){alert('Add a title first.');return;}
+   const kind=d.get('format')==='audio'?'audio':'physical';
+   const pages=Math.round(num(d.get('pages'),0,20000)),audioMinutes=Math.round(num(d.get('audioMinutes'),0,100000)),status=String(d.get('status')||'reading');
+   const book={
+     id:existing?.id||uid(),title:bookTitle,author:String(d.get('author')||'').trim()||'Unknown author',
+     status,format:kind,pages,current:Math.round(num(d.get('current'),0,pages||20000)),
+     audioMinutes,audioProgress:Math.round(num(d.get('audioProgress'),0,audioMinutes||100000)),
+     rating:num(d.get('rating'),0,5),genre:String(d.get('genre')||'').trim()||'Other',
+     notes:String(d.get('notes')||''),started:String(d.get('started')||''),
+     finished:status==='finished'?String(d.get('finished')||today()):'',
+     created:existing?.created||new Date().toISOString(),color:num(d.get('color'),0,8),
+     coverId:p.coverId||0,olKey:p.olKey||''
+   };
+   const valid=validateBook(book);
+   if(existing){const pos=state.books.findIndex(x=>x.id===existing.id);state.books[pos]=valid}
+   else state.books.push(valid);
+   if(save()){closeModal();render()}
+ };
+ $('modal-body').append(form);
+ if(!prefill)setTimeout(()=>$('f-title')?.focus(),50);
+}
 function showDetail(id){const b=state.books.find(x=>x.id===id);if(!b)return;modalBookId=id;openModal('Book details','detail');const body=$('modal-body');const detail=el('div','book-detail');const cover=el('div','mini-cover big-cover',b.title);cover.style.setProperty('--book-light',bookColor(b)[0]);cover.style.setProperty('--book-dark',bookColor(b)[1]);const info=el('div','details');info.append(el('h3',null,b.title),el('p',null,'by '+b.author));const label=el('span','pill',b.status==='finished'?'✓ Finished':b.status==='reading'?'☕ Currently reading':'♡ Want to read');info.append(label);if(b.rating)info.append(el('div','pill','★'.repeat(b.rating)));info.append(el('p',null,b.genre));detail.append(cover,info);body.append(detail);if(b.pages){const progress=el('div','card');progress.style.boxShadow='none';progress.append(el('strong',null,b.current+' / '+b.pages+' pages'));const meter=el('div','goal-bar');const fill=el('span');fill.style.width=Math.round(b.current/b.pages*100)+'%';meter.append(fill);progress.append(meter);if(b.status!=='finished'){const row=el('div','progress-input');row.append(el('label',null,'Current page:'));const page=el('input');page.type='number';page.min=0;page.max=b.pages;page.value=b.current;page.setAttribute('aria-label','Current page');const save=el('button','secondary','Update pages');save.onclick=()=>{b.current=Math.round(num(page.value,0,b.pages));if(b.current===b.pages&&b.pages>0&&confirm('Finished the book? Move it to your Finished shelf?')){b.status='finished';b.finished=today()}saveStateAndClose()};row.append(page,save);progress.append(row)}body.append(progress)}if(b.notes){body.append(el('h4',null,'My thoughts'),el('p','muted',b.notes))}const buttons=el('div','modal-actions');const edit=el('button','primary','✎ Edit book');edit.onclick=()=>showBookForm(id);const log=el('button','secondary','⏱ Log reading');log.onclick=()=>showLogForm(id);const del=el('button','danger','Delete');del.onclick=()=>{if(!confirm('Delete '+b.title+' and its reading sessions? This cannot be undone unless you have a backup.'))return;state.books=state.books.filter(x=>x.id!==id);state.sessions=state.sessions.filter(x=>x.bookId!==id);if(state.timer?.bookId===id)state.timer=null;saveStateAndClose()};buttons.append(log,edit,del);body.append(buttons)}
 function saveStateAndClose(){if(save()){closeModal();render()}}
 function showLogForm(id){const books=state.books; if(!books.length){alert('Add a book first.');return}openModal('Log a reading session','log');const form=el('form');const grid=el('div','form-grid');const options=books.map(b=>[b.id,b.title]);grid.append(field('Book','select','bookId',id||options[0][0],{options,full:true}),field('Date','date','date',today()),field('Minutes read','number','minutes',20,{min:0,max:6000}),field('Pages read (optional)','number','pages',0,{min:0,max:20000}));form.append(grid);const tip=el('p','muted','Pages read will also be added to your current page count for that book.');form.append(tip);const actions=el('div','modal-actions');const cancel=el('button','secondary','Cancel');cancel.type='button';cancel.onclick=closeModal;const submit=el('button','primary','Save reading session');submit.type='submit';actions.append(cancel,submit);form.append(actions);form.onsubmit=e=>{e.preventDefault();const d=new FormData(form),book=state.books.find(x=>x.id===d.get('bookId'));if(!book)return;const minutes=num(d.get('minutes'),0,6000),pages=Math.round(num(d.get('pages'),0,20000));if(minutes===0&&pages===0){alert('Enter reading time or pages read.');return}if(pages&&book.pages)book.current=Math.min(book.pages,book.current+pages);if(book.status==='tbr')book.status='reading';if(book.current===book.pages&&book.pages>0&&book.status==='reading'){book.status='finished';book.finished=today()}state.sessions.push({id:uid(),bookId:book.id,date:String(d.get('date')||today()),seconds:Math.round(minutes*60),pages});if(save()){closeModal();render();changeView('log')}};bodyAppend(form);function bodyAppend(x){$('modal-body').append(x)}}
